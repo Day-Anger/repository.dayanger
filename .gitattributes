@@ -1,0 +1,8 @@
+# Kodi add-on rules require UNIX end-of-line for all text files.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.zip binary
+*.gz binary

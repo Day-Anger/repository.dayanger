@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon
+  id="context.addtolib"
+  name="Add to Lib"
+  version="2.0.0"
+  provider-name="Day-Anger"
+>
+  <requires>
+    <import addon="xbmc.python" version="3.0.1"/>
+    <import addon="xbmc.gui" version="5.17.0"/>
+    <import addon="script.module.vsdbg" optional="true"/>
+  </requires>
+  <!-- Kodi 21 derives the addon's main type and LibPath() from the FIRST
+       extension point (AddonInfoBuilder: m_mainType = m_types[0].Type()).
+       xbmc.python.script must come first so plugin:// playback of .strm
+       files resolves LibPath() to context.py; otherwise LibPath() is empty
+       and Kodi logs "CScriptRunner: unable to run add-on script". -->
+  <extension point="xbmc.python.script" library="context.py" />
+  <!-- The library attribute on the extension point is the deprecated v15 syntax
+       and is removed: kodi-addon-checker validates kodi.context.item against the
+       current schema and answers "Schema validation failed for the following
+       points: kodi.context.item" while the attribute is there - a probe without
+       it is clean.  The context menu does not need it: CContextMenuAddon takes
+       the script from the <item library="..."> below, and LibPath() comes from
+       the FIRST extension point, which is xbmc.python.script above.  The v1.0.17
+       story that restored it cannot be explained by this attribute. -->
+  <extension point="kodi.context.item">
+    <menu id="kodi.core.main">
+      <item library="context.py">
+        <label>$ADDON[context.addtolib 29999]</label>
+        <!--visible>Container.Content(tvshows)|Container.Content(movies)|Container.Content(musicvideos)|Container.Content(episodes)</visible-->
+        <visible>True</visible>
+      </item>
+    </menu>
+  </extension>
+  <extension point="xbmc.service" library="service.py" />
+  <extension point="xbmc.addon.metadata">
+
+    <summary lang="en_GB">Adds links to movies and TV shows from other add-ons in Kodi library</summary>
+    <summary lang="ru_RU">Добавляет ссылки на фильмы и сериалы из других дополнений в библиотеку Kodi</summary>
+    <summary lang="es_ES">Añadir enlaces a Películas y Series de otros add-ons en Kodi biblioteca</summary>
+
+    <description lang="en_GB">Context menu item to add links to TV shows and movies from other add-ons in Kodi library, as .strm files. The addition allows you to check for new episodes and seasons, manage added content, and to receive full information from the library to playable .strm files.
+More information can be found in the help section.
+
+Details on https://github.com/Day-Anger/context.addtolib</description>
+    <description lang="ru_RU">Элемент контекстного меню для добавления ссылок на сериалы и фильмы из других дополнений в библиотеку Kodi, как .strm файлов. Дополнение позволяет проверять наличие новых эпизодов и сезонов, управлять добавленным контентом, а также получать полноценную информацию из библиотеки для воспроизводимых .strm файлов.
+Больше информации можно получить в разделе Помощи дополнения.
+
+Детали на https://github.com/Day-Anger/context.addtolib</description>
+    <description lang="es_ES">Elemento de menú contextual para añadir enlaces a Películas y Series de otros complementos en Kodi biblioteca, como archivos .strm. La adición permite chequear nuevos episodios y temporadas, administrar contenidos agregados, recibir información completa de la biblioteca cuando el video se reproduce.
+Más información puede encontrarse en la sección de ayuda. Gracias Ruorbe para la traducción.
+
+Detalles sobre https://github.com/Day-Anger/context.addtolib</description>
+
+    <platform>all</platform>
+
+    <website>https://github.com/Day-Anger/context.addtolib</website>
+    <source>https://github.com/Day-Anger/context.addtolib</source>
+
+    <license>GNU GENERAL PUBLIC LICENSE V3</license>
+    <assets>
+      <icon>resources/media/icon-628a6804.png</icon>
+      <fanart>fanart-41d625a6.jpg</fanart>
+    </assets>
+  </extension>
+</addon>

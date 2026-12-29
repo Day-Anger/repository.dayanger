@@ -1,0 +1,75 @@
+name: cleanup-deployments
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    permissions:
+      deployments: write
+      actions: write
+      contents: read
+    steps:
+      - name: Remove old github-pages deployments
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const deployments = await github.paginate(github.rest.repos.listDeployments, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              per_page: 100,
+            });
+            // the newest one is the active deployment; the rest are history
+            // that only adds noise to the public Deployments page.  The API
+            // does not promise an order, so sort; a deployment that is still
+            // active can refuse the delete (422) - skip it, never fail the job
+            deployments.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            for (const deployment of deployments.slice(1)) {
+              try {
+                await github.rest.repos.deleteDeployment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  deployment_id: deployment.id,
+                });
+              } catch (error) {
+                core.info(`deployment ${deployment.id} not deleted: ${error.message}`);
+              }
+            }
+
+      - name: Remove old pages update runs
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const names = new Set(['pages build and deployment', 'cleanup-deployments']);
+            const response = await github.rest.actions.listWorkflowRunsForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              per_page: 100,
+            });
+            const runs = response.data.workflow_runs.filter(Boolean);
+            // keep the latest completed run of the pages workflow; the
+            // history of this cleanup workflow goes completely (the run that
+            // is executing this script is still in progress and stays)
+            const kept = new Set();
+            runs.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+            for (const run of runs) {
+              if (!names.has(run.name) || run.status !== 'completed') continue;
+              if (run.name !== 'cleanup-deployments') {
+                if (!kept.has(run.name)) {
+                  kept.add(run.name);
+                  continue;
+                }
+              }
+              try {
+                await github.rest.actions.deleteWorkflowRun({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  run_id: run.id,
+                });
+              } catch (error) {
+                core.info(`run ${run.id} not deleted: ${error.message}`);
+              }
+            }

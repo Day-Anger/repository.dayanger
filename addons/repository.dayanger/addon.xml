@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon
+  id="repository.dayanger"
+  name="Day-Anger Add-on repository"
+  version="1.0.0"
+  provider-name="Day-Anger"
+>
+  <requires>
+    <import addon="xbmc.addon" version="12.0.0"/>
+  </requires>
+  <extension point="xbmc.addon.repository" name="Day-Anger Add-on repository">
+    <!-- Bump the add-on version when the paths below change, or a box that
+         already fetched the old index will not refresh it. -->
+    <dir minversion="21.0.0">
+      <info>https://day-anger.github.io/repository.dayanger/addons.xml.gz</info>
+      <checksum verify="sha256">https://day-anger.github.io/repository.dayanger/addons.xml.sha256</checksum>
+      <datadir>https://day-anger.github.io/repository.dayanger/addons/</datadir>
+      <artdir>https://day-anger.github.io/repository.dayanger/addons/</artdir>
+      <hashes>sha256</hashes>
+    </dir>
+  </extension>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="en">Install Add-ons from Day-Anger</summary>
+    <summary lang="ru">Установка дополнений от Day-Anger</summary>
+    <description lang="en">Download and install add-ons from the Day-Anger repository.</description>
+    <description lang="ru">Загрузка и установка дополнений из репозитория Day-Anger.</description>
+    <platform>all</platform>
+    <assets>
+      <icon>icon.png</icon>
+    </assets>
+  </extension>
+</addon>
